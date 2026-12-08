@@ -25,7 +25,7 @@ jobs:
         run: |
           set -e
           BUILD_TOOLS="$(ls -1 "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
-          PLATFORM_JAR="$ANDROID_HOME/platforms/android-34/android.jar"
+          PLATFORM_JAR="$(ls -1 "$ANDROID_HOME/platforms"/android-*/android.jar | sort -V | tail -n 1)"
           AAPT2="$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt2"
           D8="$ANDROID_HOME/build-tools/$BUILD_TOOLS/d8"
           ZIPALIGN="$ANDROID_HOME/build-tools/$BUILD_TOOLS/zipalign"
