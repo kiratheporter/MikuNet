@@ -4,172 +4,732 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MikuNet</title>
-  <link rel="icon" type="image/png" href="../icons/mikuicon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700&family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --accent: #14b8a6;
+      --accent-soft: rgba(20, 184, 166, 0.16);
+      --bg: #0f1115;
+      --card: #171a21;
+      --card-2: #1e232d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #282e3b;
+      --bar: #0b0d11;
+    }
+
+    body.theme-light {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --card-2: #eef2f6;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dde3ea;
+      --bar: #ffffff;
+    }
+
+    body.mode-teto {
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .app-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+    }
+
+    /* Üst Adres Çubuğu */
+    .top-bar {
+      background: var(--bar);
+      padding: 8px 10px 6px;
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shield-btn {
+      width: 36px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .omnibox {
+      flex: 1;
+      height: 38px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 8px;
+    }
+
+    .omnibox input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      min-width: 0;
+    }
+
+    .go-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .progress-line {
+      height: 2.5px;
+      width: 100%;
+      background: transparent;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    /* Ana Panel ve DuckDuckGo Arama */
+    .home-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px 150px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stats-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .stats-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .search-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .search-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .search-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .search-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-form input {
+      flex: 1;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-form button {
+      height: 42px;
+      padding: 0 15px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .shortcuts-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .shortcuts-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+
+    .shortcut-item {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .shortcut-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .shortcut-label {
+      font-size: 11px;
+      color: var(--muted);
+      max-width: 72px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Daha Büyük ve Arada Durup Etrafına Bakan Chibi */
+    .chibi-box {
+      position: fixed;
+      right: 14px;
+      bottom: 64px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .chibi-say {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: 11px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      max-width: 185px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .chibi-img {
+      width: 132px;
+      height: 132px;
+      object-fit: contain;
+      border-radius: 22px;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      padding: 6px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+      transform-origin: bottom center;
+      cursor: pointer;
+    }
+
+    @keyframes lookAroundPause {
+      0%   { transform: translate(0px, 0px) rotate(0deg); }
+      16%  { transform: translate(-16px, -2px) rotate(-2deg); }
+      30%  { transform: translate(-16px, 0px) rotate(-7deg); } /* durup sola bakar */
+      46%  { transform: translate(-16px, 0px) rotate(7deg); }  /* durup sağa bakar */
+      60%  { transform: translate(0px, -3px) rotate(0deg); }
+      78%  { transform: translate(0px, 0px) rotate(3deg); }    /* durup etrafı süzer */
+      100% { transform: translate(0px, 0px) rotate(0deg); }
+    }
+
+    .chibi-img.patrol {
+      animation: lookAroundPause 8s ease-in-out infinite;
+    }
+
+    /* Üç Nokta (⋮) Açılır Paneli */
+    .more-panel {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 60px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .more-panel.open {
+      display: flex;
+    }
+
+    .panel-btn {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Alt Navigasyon Çubuğu */
+    .bottom-bar {
+      height: 52px;
+      background: var(--bar);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 35;
+    }
+
+    .b-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+  </style>
 </head>
-<body>
-  <div id="app-root">
+<body class="theme-dark mode-miku">
+  <div class="app-wrap">
     <header class="top-bar">
-      <button id="btn-menu" class="icon-btn" type="button" title="Ayarlar">☰</button>
-      <div class="profile-pill" id="profile-pill">
-        <img id="header-avatar" src="" alt="Profil" class="avatar-mini hidden" />
-        <span id="header-username">Misafir</span>
+      <div class="top-row">
+        <button id="modeBtn" class="shield-btn" type="button" title="Miku / Teto Modu">MK</button>
+        <form id="omniForm" class="omnibox" autocomplete="off">
+          <input id="omniInput" type="text" placeholder="DuckDuckGo'da ara veya adres gir" />
+        </form>
+        <button id="goBtn" class="go-btn" type="button">Git</button>
       </div>
-      <form id="url-form" class="url-box">
-        <input id="url-input" type="text" placeholder="Ara veya adres yaz (http / https)..." autocomplete="off" />
-        <button type="submit" class="go-btn">Git</button>
-      </form>
-      <button id="btn-ext" class="icon-btn" type="button" title="Eklentiler">🧩</button>
+      <div class="progress-line">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
     </header>
 
-    <section id="speech-banner" class="speech-banner">
-      <div class="speech-meta">
-        <span id="active-char-name">Hatsune Miku</span>
-        <span id="privacy-badge" class="badge">Tracker Korumalı</span>
-      </div>
-      <p id="speech-text">MikuNet'e hoş geldin!</p>
-    </section>
-
-    <main class="viewport-wrap">
-      <iframe id="browser-frame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
-    </main>
-
-    <img id="chibi" src="../chibis/miku.png" alt="Vocaloid Chibi" />
-
-    <div id="lock-modal" class="modal">
-      <div class="modal-card">
-        <h2>MikuNet Kilitli</h2>
-        <p id="lock-greet">Devam etmek için şifreni gir.</p>
-        <input id="lock-pass-input" type="password" placeholder="Şifre" />
-        <button id="btn-unlock" class="primary-btn" type="button">Kilidi Aç</button>
-        <p id="lock-error" class="error-text"></p>
-      </div>
-    </div>
-
-    <div id="onboarding-modal" class="modal">
-      <div class="modal-card">
-        <h2>MikuNet Profil Kurulumu</h2>
-
-        <label class="field-label" for="ob-name">İsmin</label>
-        <input id="ob-name" type="text" placeholder="Örn: MikuFan" />
-
-        <label class="check-row">
-          <input id="ob-use-pass" type="checkbox" />
-          <span>Şifre oluşturmak istiyorum</span>
-        </label>
-        <input id="ob-pass" type="password" placeholder="Şifreni belirle" class="hidden" />
-
-        <label class="check-row">
-          <input id="ob-use-avatar" type="checkbox" />
-          <span>Profil fotoğrafı eklemek istiyorum</span>
-        </label>
-        <input id="ob-avatar-file" type="file" accept="image/*" class="hidden" />
-
-        <button id="btn-finish-ob" class="primary-btn" type="button">Başla</button>
-      </div>
-    </div>
-
-    <aside id="settings-panel" class="settings-panel">
-      <div class="panel-header">
-        <h3>MikuNet Ayarlar</h3>
-        <button id="btn-close-settings" class="icon-btn" type="button">✕</button>
-      </div>
-
-      <div class="panel-body">
-        <div class="setting-group">
-          <label for="set-character">Vocaloid Karakteri (Tema + Ses + Chibi)</label>
-          <select id="set-character"></select>
+    <main class="home-scroll">
+      <section class="stats-card">
+        <div class="stats-header">
+          <span id="statsHeading">MikuNet Gizlilik Özeti</span>
+          <span id="trackerBadge" style="color: var(--accent);">Koruma Açık</span>
         </div>
-
-        <div class="setting-group">
-          <label for="set-engine">Arama Motoru</label>
-          <select id="set-engine">
-            <option value="duckduckgo">DuckDuckGo</option>
-            <option value="google">Google</option>
-            <option value="yandex">Yandex</option>
-            <option value="bing">Bing</option>
-            <option value="brave">Brave Search</option>
-            <option value="startpage">Startpage</option>
-          </select>
-        </div>
-
-        <div class="setting-group">
-          <label for="set-radius">Kenar Yumuşatma: <span id="val-radius">18</span>px</label>
-          <input id="set-radius" type="range" min="0" max="36" step="2" />
-        </div>
-
-        <div class="setting-group">
-          <label for="set-font">Tatlı Font Seçimi</label>
-          <select id="set-font">
-            <option value="'Fredoka', sans-serif">Fredoka (Tatlı Yuvarlak)</option>
-            <option value="'Nunito', sans-serif">Nunito (Yumuşak Modern)</option>
-            <option value="'Quicksand', sans-serif">Quicksand (Hafif Kavisli)</option>
-            <option value="'Pacifico', cursive">Pacifico (El Yazısı)</option>
-          </select>
-        </div>
-
-        <div class="setting-group">
-          <label for="set-scale">Ekran / Arayüz Boyutu: <span id="val-scale">100</span>%</label>
-          <input id="set-scale" type="range" min="80" max="125" step="5" />
-        </div>
-
-        <div class="setting-group">
-          <label class="check-row">
-            <input id="set-chibi" type="checkbox" />
-            <span>Tombul Zıplayan Chibi Aktif</span>
-          </label>
-          <label class="check-row">
-            <input id="set-blip" type="checkbox" />
-            <span>Undertale Bip Sesleri Aktif</span>
-          </label>
-          <label class="check-row">
-            <input id="set-tracker-block" type="checkbox" />
-            <span>Tracker Engelleyici & DNT (İz Koruma)</span>
-          </label>
-        </div>
-
-        <div class="setting-group">
-          <label for="set-vt-key">VirusTotal API Anahtarı (İndirme Taraması)</label>
-          <input id="set-vt-key" type="password" placeholder="API Key (opsiyonel)" />
-        </div>
-
-        <div class="setting-group">
-          <label for="test-dl-url">Test İndirme / VirusTotal Tarama</label>
-          <div class="row-gap">
-            <input id="test-dl-url" type="text" placeholder="https://.../dosya.zip" />
-            <button id="btn-test-dl" class="secondary-btn" type="button">Tara & İndir</button>
+        <div class="stats-grid">
+          <div>
+            <div id="blockedCount" class="stat-num">128</div>
+            <div class="stat-lbl">Takipçi Engellendi</div>
+          </div>
+          <div>
+            <div class="stat-num">24 MB</div>
+            <div class="stat-lbl">Tahmini Veri</div>
+          </div>
+          <div>
+            <div class="stat-num">1.4 dk</div>
+            <div class="stat-lbl">Kazanılan Süre</div>
           </div>
         </div>
+      </section>
 
-        <div class="setting-group credits-box">
-          <label>Credits</label>
-          <p class="credits-title">MikuNet Browser</p>
-          <p class="credits-link">Discord: <a id="discord-invite-link" href="https://discord.gg/ZnjxcD7qSC" target="_blank" rel="noopener noreferrer">https://discord.gg/ZnjxcD7qSC</a></p>
-          <button id="btn-copy-discord" type="button" class="secondary-btn">Davet Bağlantısını Kopyala</button>
+      <section class="search-panel">
+        <div id="searchHeading" class="search-title">DuckDuckGo Arama</div>
+        <div id="searchDesc" class="search-sub">Açılış ekranı hazır. Sorgu veya web adresi yazarak başla.</div>
+        <form id="ddgForm" class="search-form" autocomplete="off">
+          <input id="ddgInput" type="text" placeholder="Ara veya URL yaz..." />
+          <button type="submit">Ara</button>
+        </form>
+      </section>
+
+      <section class="shortcuts-card">
+        <div class="shortcuts-grid">
+          <button class="shortcut-item" type="button" onclick="openTarget('https://duckduckgo.com/')">
+            <div class="shortcut-icon">DDG</div>
+            <span class="shortcut-label">DuckDuckGo</span>
+          </button>
+          <button class="shortcut-item" type="button" onclick="openTarget('https://tr.wikipedia.org/')">
+            <div class="shortcut-icon">W</div>
+            <span class="shortcut-label">Vikipedi</span>
+          </button>
+          <button class="shortcut-item" type="button" onclick="openTarget('https://github.com/')">
+            <div class="shortcut-icon">GH</div>
+            <span class="shortcut-label">GitHub</span>
+          </button>
+          <button class="shortcut-item" type="button" onclick="openTarget('https://news.ycombinator.com/')">
+            <div class="shortcut-icon">HN</div>
+            <span class="shortcut-label">Haberler</span>
+          </button>
         </div>
-      </div>
+      </section>
+    </main>
+
+    <div id="chibiBox" class="chibi-box">
+      <div id="chibiSay" class="chibi-say">Durdum, etrafa bakınıyorum...</div>
+      <img
+        id="chibiImg"
+        class="chibi-img patrol"
+        src="chibis/miku.png"
+        alt="MikuNet Karakter"
+        onerror="this.style.display='none';"
+      />
+    </div>
+
+    <aside id="morePanel" class="more-panel">
+      <button id="panelThemeBtn" class="panel-btn" type="button">
+        <span>Tema</span>
+        <strong id="panelThemeVal">Koyu</strong>
+      </button>
+      <button id="panelModeBtn" class="panel-btn" type="button">
+        <span>Karakter Modu</span>
+        <strong id="panelModeVal">Miku</strong>
+      </button>
+      <button id="panelTrackerBtn" class="panel-btn" type="button">
+        <span>Tracker Engelleme</span>
+        <strong id="panelTrackerVal">Açık</strong>
+      </button>
+      <button id="panelChibiBtn" class="panel-btn" type="button">
+        <span>Chibi Görünümü</span>
+        <strong id="panelChibiVal">Açık</strong>
+      </button>
+      <button id="panelReloadBtn" class="panel-btn" type="button">
+        <span>Sayfayı Yenile</span>
+        <strong>↻</strong>
+      </button>
     </aside>
 
-    <aside id="ext-panel" class="settings-panel">
-      <div class="panel-header">
-        <h3>MikuNet Eklentiler</h3>
-        <button id="btn-close-ext" class="icon-btn" type="button">✕</button>
-      </div>
-      <div class="panel-body">
-        <p class="hint-text">Sayfalara çalışacak JS betiği ekleyebilirsin.</p>
-        <input id="ext-name" type="text" placeholder="Eklenti Adı" />
-        <textarea id="ext-code" rows="5" placeholder="(function(){ document.body.style.filter='contrast(1.05)'; })();"></textarea>
-        <button id="btn-add-ext" class="primary-btn" type="button">Eklenti Ekle</button>
-        <ul id="ext-list" class="ext-list"></ul>
-      </div>
-    </aside>
+    <nav class="bottom-bar">
+      <button id="homeNavBtn" class="b-btn" type="button">Ana Sayfa</button>
+      <button id="backNavBtn" class="b-btn" type="button">Geri</button>
+      <button id="forwardNavBtn" class="b-btn" type="button">İleri</button>
+      <button id="newTabNavBtn" class="b-btn" type="button">+ Sekme</button>
+      <button id="threeDotsBtn" class="b-btn" type="button">⋮</button>
+    </nav>
   </div>
 
-  <script src="blipSynth.js"></script>
-  <script src="dialogueBank.js"></script>
-  <script src="app.js"></script>
+  <script>
+    const bodyEl = document.body;
+    const omniForm = document.getElementById("omniForm");
+    const omniInput = document.getElementById("omniInput");
+    const goBtn = document.getElementById("goBtn");
+    const ddgForm = document.getElementById("ddgForm");
+    const ddgInput = document.getElementById("ddgInput");
+    const progressFill = document.getElementById("progressFill");
+    const morePanel = document.getElementById("morePanel");
+    const threeDotsBtn = document.getElementById("threeDotsBtn");
+
+    const modeBtn = document.getElementById("modeBtn");
+    const statsHeading = document.getElementById("statsHeading");
+    const searchHeading = document.getElementById("searchHeading");
+    const searchDesc = document.getElementById("searchDesc");
+    const trackerBadge = document.getElementById("trackerBadge");
+    const blockedCount = document.getElementById("blockedCount");
+
+    const chibiBox = document.getElementById("chibiBox");
+    const chibiImg = document.getElementById("chibiImg");
+    const chibiSay = document.getElementById("chibiSay");
+
+    const panelThemeBtn = document.getElementById("panelThemeBtn");
+    const panelThemeVal = document.getElementById("panelThemeVal");
+    const panelModeBtn = document.getElementById("panelModeBtn");
+    const panelModeVal = document.getElementById("panelModeVal");
+    const panelTrackerBtn = document.getElementById("panelTrackerBtn");
+    const panelTrackerVal = document.getElementById("panelTrackerVal");
+    const panelChibiBtn = document.getElementById("panelChibiBtn");
+    const panelChibiVal = document.getElementById("panelChibiVal");
+    const panelReloadBtn = document.getElementById("panelReloadBtn");
+
+    let darkTheme = true;
+    let tetoMode = false;
+    let trackerEnabled = true;
+    let chibiVisible = true;
+    let blockedTotal = 128;
+
+    const mikuPhrases = [
+      "Durdum, etrafa bakınıyorum...",
+      "DuckDuckGo ile güvenli arama hazır.",
+      "Sağda solda takipçi var mı diye baktım!",
+      "Yeni bir site açmak için adres yazabilirsin."
+    ];
+
+    const tetoPhrases = [
+      "Teto modu devrede! Etrafa göz atıyorum.",
+      "Gizli ve hızlı gezinti zamanı!",
+      "Bir an durup çevreyi kolaçan ettim.",
+      "İstediğin adresi yaz, hemen açalım."
+    ];
+
+    let phraseIndex = 0;
+    setInterval(() => {
+      const list = tetoMode ? tetoPhrases : mikuPhrases;
+      phraseIndex = (phraseIndex + 1) % list.length;
+      chibiSay.textContent = list[phraseIndex];
+    }, 5500);
+
+    function syncTheme() {
+      bodyEl.classList.toggle("theme-dark", darkTheme);
+      bodyEl.classList.toggle("theme-light", !darkTheme);
+      panelThemeVal.textContent = darkTheme ? "Koyu" : "Açık";
+    }
+
+    function syncMode() {
+      bodyEl.classList.toggle("mode-teto", tetoMode);
+      bodyEl.classList.toggle("mode-miku", !tetoMode);
+      modeBtn.textContent = tetoMode ? "TTO" : "MK";
+      panelModeVal.textContent = tetoMode ? "Teto" : "Miku";
+      statsHeading.textContent = tetoMode ? "Teto Modu • Gizlilik Özeti" : "MikuNet Gizlilik Özeti";
+      searchHeading.textContent = tetoMode ? "Teto Mode • DuckDuckGo Arama" : "DuckDuckGo Arama";
+      searchDesc.textContent = tetoMode
+        ? "Kasane Teto modu aktif. Sorgu veya web adresi yazarak başla."
+        : "Açılış ekranı hazır. Sorgu veya web adresi yazarak başla.";
+      chibiImg.src = tetoMode ? "chibis/teto.png" : "chibis/miku.png";
+      if (chibiVisible) {
+        chibiImg.style.display = "block";
+      }
+    }
+
+    function syncTracker() {
+      trackerBadge.textContent = trackerEnabled ? "Koruma Açık" : "Koruma Kapalı";
+      panelTrackerVal.textContent = trackerEnabled ? "Açık" : "Kapalı";
+      if (window.MikuNative && window.MikuNative.setTrackerProtection) {
+        window.MikuNative.setTrackerProtection(trackerEnabled);
+      }
+    }
+
+    function normalizeUrl(raw) {
+      const val = (raw || "").trim();
+      if (!val) return "https://duckduckgo.com/";
+      if (val.startsWith("http://") || val.startsWith("https://")) return val;
+      if (val.includes(".") && !val.includes(" ")) return "https://" + val;
+      return "https://duckduckgo.com/?q=" + encodeURIComponent(val);
+    }
+
+    function openTarget(rawInput) {
+      morePanel.classList.remove("open");
+      const target = normalizeUrl(rawInput);
+      omniInput.value = target;
+      blockedTotal += 1;
+      blockedCount.textContent = String(blockedTotal);
+      if (window.MikuNative && window.MikuNative.openUrl) {
+        window.MikuNative.openUrl(target);
+      } else {
+        window.open(target, "_blank");
+      }
+    }
+
+    omniForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      openTarget(omniInput.value);
+    });
+
+    goBtn.addEventListener("click", () => {
+      openTarget(omniInput.value);
+    });
+
+    ddgForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      openTarget(ddgInput.value || "https://duckduckgo.com/");
+    });
+
+    threeDotsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      morePanel.classList.toggle("open");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!morePanel.contains(e.target) && e.target !== threeDotsBtn) {
+        morePanel.classList.remove("open");
+      }
+    });
+
+    panelThemeBtn.addEventListener("click", () => {
+      darkTheme = !darkTheme;
+      syncTheme();
+    });
+
+    modeBtn.addEventListener("click", () => {
+      tetoMode = !tetoMode;
+      syncMode();
+    });
+
+    panelModeBtn.addEventListener("click", () => {
+      tetoMode = !tetoMode;
+      syncMode();
+    });
+
+    panelTrackerBtn.addEventListener("click", () => {
+      trackerEnabled = !trackerEnabled;
+      syncTracker();
+    });
+
+    panelChibiBtn.addEventListener("click", () => {
+      chibiVisible = !chibiVisible;
+      chibiBox.style.display = chibiVisible ? "flex" : "none";
+      panelChibiVal.textContent = chibiVisible ? "Açık" : "Gizli";
+    });
+
+    panelReloadBtn.addEventListener("click", () => {
+      morePanel.classList.remove("open");
+      if (window.MikuNative && window.MikuNative.reloadPage) {
+        window.MikuNative.reloadPage();
+      }
+    });
+
+    document.getElementById("homeNavBtn").addEventListener("click", () => {
+      morePanel.classList.remove("open");
+      omniInput.value = "";
+      progressFill.style.width = "0%";
+      if (window.MikuNative && window.MikuNative.showHomeSearch) {
+        window.MikuNative.showHomeSearch();
+      }
+    });
+
+    document.getElementById("backNavBtn").addEventListener("click", () => {
+      morePanel.classList.remove("open");
+      if (window.MikuNative && window.MikuNative.goBack) {
+        window.MikuNative.goBack();
+      }
+    });
+
+    document.getElementById("forwardNavBtn").addEventListener("click", () => {
+      morePanel.classList.remove("open");
+      if (window.MikuNative && window.MikuNative.goForward) {
+        window.MikuNative.goForward();
+      }
+    });
+
+    document.getElementById("newTabNavBtn").addEventListener("click", () => {
+      morePanel.classList.remove("open");
+      omniInput.value = "";
+      ddgInput.value = "";
+      if (window.MikuNative && window.MikuNative.showHomeSearch) {
+        window.MikuNative.showHomeSearch();
+      }
+      openTarget("https://duckduckgo.com/");
+    });
+
+    chibiImg.addEventListener("click", () => {
+      chibiSay.textContent = tetoMode
+        ? "Buradayım! Nereye bakalım?"
+        : "Bana tıkladın! Hangi siteyi açalım?";
+    });
+
+    window.onBrowserProgress = function (pct) {
+      progressFill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+      if (pct >= 100) {
+        setTimeout(() => { progressFill.style.width = "0%"; }, 350);
+      }
+    };
+
+    window.onBrowserUrlChange = function (url, loading) {
+      if (url && url !== "about:blank") {
+        omniInput.value = url;
+      }
+      if (!loading) {
+        progressFill.style.width = "0%";
+      }
+    };
+
+    window.onBrowserError = function (failingUrl, desc) {
+      chibiSay.textContent = "Sayfa açılamadı, başka adres deneyelim.";
+      searchDesc.textContent = "Bağlantı sorunu (" + failingUrl + "): " + desc;
+      if (window.MikuNative && window.MikuNative.showHomeSearch) {
+        window.MikuNative.showHomeSearch();
+      }
+    };
+
+    syncTheme();
+    syncMode();
+    syncTracker();
+  </script>
 </body>
 </html>
