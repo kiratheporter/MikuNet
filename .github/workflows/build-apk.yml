@@ -10,7 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: Checkout repository
@@ -21,86 +20,57 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          cache: gradle
 
-      - name: Ensure Android SDK & licenses
+      - name: Build APK without Gradle
         run: |
-          mkdir -p "$ANDROID_HOME/licenses"
-          printf "8933bad161af4178b1185d1a37fbf41ea5269c55\nd56f5187479451eabf01fb78af6dfcb131a6481e\n24333f8a63b6825ea9c5514f83c2829b004d1fee" > "$ANDROID_HOME/licenses/android-sdk-license"
-          printf "84831b9409646a918e30573bab4c9c91346d8abd" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
+          set -e
+          BUILD_TOOLS="$(ls -1 "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          PLATFORM_JAR="$ANDROID_HOME/platforms/android-34/android.jar"
+          AAPT2="$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt2"
+          D8="$ANDROID_HOME/build-tools/$BUILD_TOOLS/d8"
+          ZIPALIGN="$ANDROID_HOME/build-tools/$BUILD_TOOLS/zipalign"
+          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner"
 
-      - name: Ensure Gradle files & wrapper
-        run: |
-          if [ ! -f "settings.gradle" ] && [ ! -f "settings.gradle.kts" ]; then
-            cat << 'EOF' > settings.gradle
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "MikuNet"
-          include ':app'
-          EOF
-          elif ! grep -q "include.*app" settings.gradle 2>/dev/null; then
-            echo "include ':app'" >> settings.gradle
+          rm -rf build_out && mkdir -p build_out/gen build_out/classes build_out/dex build_out/apk
+
+          if [ -d "app/src/main/res" ]; then
+            "$AAPT2" compile --dir app/src/main/res -o build_out/res.zip
+            "$AAPT2" link -o build_out/apk/unsigned.apk \
+              -I "$PLATFORM_JAR" \
+              --manifest app/src/main/AndroidManifest.xml \
+              -A app/src/main/assets \
+              --java build_out/gen \
+              build_out/res.zip
+          else
+            "$AAPT2" link -o build_out/apk/unsigned.apk \
+              -I "$PLATFORM_JAR" \
+              --manifest app/src/main/AndroidManifest.xml \
+              -A app/src/main/assets \
+              --java build_out/gen
           fi
 
-          if [ ! -f "build.gradle" ] && [ ! -f "build.gradle.kts" ]; then
-            cat << 'EOF' > build.gradle
-          plugins {
-              id 'com.android.application' version '8.3.2' apply false
-          }
-          EOF
-          fi
+          GEN_SOURCES="$(find build_out/gen -name '*.java' 2>/dev/null || true)"
+          JAVA_SOURCES="$(find app/src/main/java -name '*.java')"
+          javac -source 17 -target 17 -cp "$PLATFORM_JAR" -d build_out/classes $GEN_SOURCES $JAVA_SOURCES
 
-          if [ ! -f "app/build.gradle" ] && [ ! -f "app/build.gradle.kts" ]; then
-            mkdir -p app
-            cat << 'EOF' > app/build.gradle
-          plugins {
-              id 'com.android.application'
-          }
+          CLASS_FILES="$(find build_out/classes -name '*.class')"
+          "$D8" --lib "$PLATFORM_JAR" --output build_out/dex $CLASS_FILES
 
-          android {
-              namespace 'com.mikunet.browser'
-              compileSdk 34
+          cp build_out/apk/unsigned.apk build_out/apk/unaligned.apk
+          (cd build_out/dex && zip -q ../apk/unaligned.apk classes*.dex)
 
-              defaultConfig {
-                  applicationId "com.mikunet.browser"
-                  minSdk 24
-                  targetSdk 34
-                  versionCode 1
-                  versionName "1.0.0"
-              }
+          "$ZIPALIGN" -f -p 4 build_out/apk/unaligned.apk build_out/apk/aligned.apk
 
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-          }
+          KEYSTORE="build_out/debug.keystore"
+          keytool -genkeypair -v -keystore "$KEYSTORE" -storepass android \
+            -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
+            -validity 10000 -dname "CN=MikuNet,O=Android,C=US"
 
-          dependencies {
-              implementation 'androidx.appcompat:appcompat:1.7.0'
-          }
-          EOF
-          fi
-
-          rm -f gradle/wrapper/gradle-wrapper.jar
-          if command -v gradle >/dev/null 2>&1; then
-            gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
-          fi
-          chmod +x gradlew
-
-      - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          mkdir -p app/build/outputs/apk/debug
+          "$APKSIGNER" sign --ks "$KEYSTORE" --ks-pass pass:android \
+            --ks-key-alias androiddebugkey --key-pass pass:android \
+            --out app/build/outputs/apk/debug/app-debug.apk \
+            build_out/apk/aligned.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
