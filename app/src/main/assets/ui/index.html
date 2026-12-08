@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MikuNet</title>
+  <link rel="icon" type="image/png" href="../icons/mikuicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700&family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app-root">
+    <header class="top-bar">
+      <button id="btn-menu" class="icon-btn" type="button" title="Ayarlar">☰</button>
+      <div class="profile-pill" id="profile-pill">
+        <img id="header-avatar" src="" alt="Profil" class="avatar-mini hidden" />
+        <span id="header-username">Misafir</span>
+      </div>
+      <form id="url-form" class="url-box">
+        <input id="url-input" type="text" placeholder="Ara veya adres yaz (http / https)..." autocomplete="off" />
+        <button type="submit" class="go-btn">Git</button>
+      </form>
+      <button id="btn-ext" class="icon-btn" type="button" title="Eklentiler">🧩</button>
+    </header>
+
+    <section id="speech-banner" class="speech-banner">
+      <div class="speech-meta">
+        <span id="active-char-name">Hatsune Miku</span>
+        <span id="privacy-badge" class="badge">Tracker Korumalı</span>
+      </div>
+      <p id="speech-text">MikuNet'e hoş geldin!</p>
+    </section>
+
+    <main class="viewport-wrap">
+      <iframe id="browser-frame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    </main>
+
+    <img id="chibi" src="../chibis/miku.png" alt="Vocaloid Chibi" />
+
+    <div id="lock-modal" class="modal">
+      <div class="modal-card">
+        <h2>MikuNet Kilitli</h2>
+        <p id="lock-greet">Devam etmek için şifreni gir.</p>
+        <input id="lock-pass-input" type="password" placeholder="Şifre" />
+        <button id="btn-unlock" class="primary-btn" type="button">Kilidi Aç</button>
+        <p id="lock-error" class="error-text"></p>
+      </div>
+    </div>
+
+    <div id="onboarding-modal" class="modal">
+      <div class="modal-card">
+        <h2>MikuNet Profil Kurulumu</h2>
+
+        <label class="field-label" for="ob-name">İsmin</label>
+        <input id="ob-name" type="text" placeholder="Örn: MikuFan" />
+
+        <label class="check-row">
+          <input id="ob-use-pass" type="checkbox" />
+          <span>Şifre oluşturmak istiyorum</span>
+        </label>
+        <input id="ob-pass" type="password" placeholder="Şifreni belirle" class="hidden" />
+
+        <label class="check-row">
+          <input id="ob-use-avatar" type="checkbox" />
+          <span>Profil fotoğrafı eklemek istiyorum</span>
+        </label>
+        <input id="ob-avatar-file" type="file" accept="image/*" class="hidden" />
+
+        <button id="btn-finish-ob" class="primary-btn" type="button">Başla</button>
+      </div>
+    </div>
+
+    <aside id="settings-panel" class="settings-panel">
+      <div class="panel-header">
+        <h3>MikuNet Ayarlar</h3>
+        <button id="btn-close-settings" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <div class="panel-body">
+        <div class="setting-group">
+          <label for="set-character">Vocaloid Karakteri (Tema + Ses + Chibi)</label>
+          <select id="set-character"></select>
+        </div>
+
+        <div class="setting-group">
+          <label for="set-engine">Arama Motoru</label>
+          <select id="set-engine">
+            <option value="duckduckgo">DuckDuckGo</option>
+            <option value="google">Google</option>
+            <option value="yandex">Yandex</option>
+            <option value="bing">Bing</option>
+            <option value="brave">Brave Search</option>
+            <option value="startpage">Startpage</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label for="set-radius">Kenar Yumuşatma: <span id="val-radius">18</span>px</label>
+          <input id="set-radius" type="range" min="0" max="36" step="2" />
+        </div>
+
+        <div class="setting-group">
+          <label for="set-font">Tatlı Font Seçimi</label>
+          <select id="set-font">
+            <option value="'Fredoka', sans-serif">Fredoka (Tatlı Yuvarlak)</option>
+            <option value="'Nunito', sans-serif">Nunito (Yumuşak Modern)</option>
+            <option value="'Quicksand', sans-serif">Quicksand (Hafif Kavisli)</option>
+            <option value="'Pacifico', cursive">Pacifico (El Yazısı)</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label for="set-scale">Ekran / Arayüz Boyutu: <span id="val-scale">100</span>%</label>
+          <input id="set-scale" type="range" min="80" max="125" step="5" />
+        </div>
+
+        <div class="setting-group">
+          <label class="check-row">
+            <input id="set-chibi" type="checkbox" />
+            <span>Tombul Zıplayan Chibi Aktif</span>
+          </label>
+          <label class="check-row">
+            <input id="set-blip" type="checkbox" />
+            <span>Undertale Bip Sesleri Aktif</span>
+          </label>
+          <label class="check-row">
+            <input id="set-tracker-block" type="checkbox" />
+            <span>Tracker Engelleyici & DNT (İz Koruma)</span>
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <label for="set-vt-key">VirusTotal API Anahtarı (İndirme Taraması)</label>
+          <input id="set-vt-key" type="password" placeholder="API Key (opsiyonel)" />
+        </div>
+
+        <div class="setting-group">
+          <label for="test-dl-url">Test İndirme / VirusTotal Tarama</label>
+          <div class="row-gap">
+            <input id="test-dl-url" type="text" placeholder="https://.../dosya.zip" />
+            <button id="btn-test-dl" class="secondary-btn" type="button">Tara & İndir</button>
+          </div>
+        </div>
+
+        <div class="setting-group credits-box">
+          <label>Credits</label>
+          <p class="credits-title">MikuNet Browser</p>
+          <p class="credits-link">Discord: <a id="discord-invite-link" href="https://discord.gg/ZnjxcD7qSC" target="_blank" rel="noopener noreferrer">https://discord.gg/ZnjxcD7qSC</a></p>
+          <button id="btn-copy-discord" type="button" class="secondary-btn">Davet Bağlantısını Kopyala</button>
+        </div>
+      </div>
+    </aside>
+
+    <aside id="ext-panel" class="settings-panel">
+      <div class="panel-header">
+        <h3>MikuNet Eklentiler</h3>
+        <button id="btn-close-ext" class="icon-btn" type="button">✕</button>
+      </div>
+      <div class="panel-body">
+        <p class="hint-text">Sayfalara çalışacak JS betiği ekleyebilirsin.</p>
+        <input id="ext-name" type="text" placeholder="Eklenti Adı" />
+        <textarea id="ext-code" rows="5" placeholder="(function(){ document.body.style.filter='contrast(1.05)'; })();"></textarea>
+        <button id="btn-add-ext" class="primary-btn" type="button">Eklenti Ekle</button>
+        <ul id="ext-list" class="ext-list"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <script src="blipSynth.js"></script>
+  <script src="dialogueBank.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
