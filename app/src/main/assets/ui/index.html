@@ -32,6 +32,11 @@
       --accent-soft: rgba(225, 29, 72, 0.18);
     }
 
+    body.mode-custom {
+      --accent: #8b5cf6;
+      --accent-soft: rgba(139, 92, 246, 0.18);
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -56,7 +61,6 @@
       width: 100%;
     }
 
-    /* Üst Adres Çubuğu */
     .top-bar {
       background: var(--bar);
       padding: 8px 10px 6px;
@@ -71,14 +75,15 @@
     }
 
     .shield-btn {
-      width: 36px;
+      min-width: 42px;
       height: 38px;
+      padding: 0 8px;
       border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--accent);
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -132,7 +137,6 @@
       transition: width 0.2s ease;
     }
 
-    /* Ana Panel ve DuckDuckGo Arama */
     .home-scroll {
       flex: 1;
       overflow-y: auto;
@@ -142,7 +146,7 @@
       gap: 12px;
     }
 
-    .stats-card {
+    .stats-card, .search-panel, .shortcuts-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -175,13 +179,6 @@
       font-size: 11px;
       color: var(--muted);
       margin-top: 2px;
-    }
-
-    .search-panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
     }
 
     .search-title {
@@ -223,13 +220,6 @@
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
-    }
-
-    .shortcuts-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
     }
 
     .shortcuts-grid {
@@ -274,7 +264,6 @@
       white-space: nowrap;
     }
 
-    /* Daha Büyük ve Arada Durup Etrafına Bakan Chibi */
     .chibi-box {
       position: fixed;
       right: 14px;
@@ -294,7 +283,7 @@
       font-size: 11px;
       font-weight: 600;
       margin-bottom: 5px;
-      max-width: 185px;
+      max-width: 190px;
       text-align: center;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
     }
@@ -315,10 +304,10 @@
     @keyframes lookAroundPause {
       0%   { transform: translate(0px, 0px) rotate(0deg); }
       16%  { transform: translate(-16px, -2px) rotate(-2deg); }
-      30%  { transform: translate(-16px, 0px) rotate(-7deg); } /* durup sola bakar */
-      46%  { transform: translate(-16px, 0px) rotate(7deg); }  /* durup sağa bakar */
+      30%  { transform: translate(-16px, 0px) rotate(-7deg); }
+      46%  { transform: translate(-16px, 0px) rotate(7deg); }
       60%  { transform: translate(0px, -3px) rotate(0deg); }
-      78%  { transform: translate(0px, 0px) rotate(3deg); }    /* durup etrafı süzer */
+      78%  { transform: translate(0px, 0px) rotate(3deg); }
       100% { transform: translate(0px, 0px) rotate(0deg); }
     }
 
@@ -326,7 +315,6 @@
       animation: lookAroundPause 8s ease-in-out infinite;
     }
 
-    /* Üç Nokta (⋮) Açılır Paneli */
     .more-panel {
       position: fixed;
       left: 10px;
@@ -341,6 +329,8 @@
       flex-direction: column;
       gap: 6px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      max-height: 70vh;
+      overflow-y: auto;
     }
 
     .more-panel.open {
@@ -363,7 +353,30 @@
       align-items: center;
     }
 
-    /* Alt Navigasyon Çubuğu */
+    .char-picker-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 4px 2px;
+    }
+
+    .char-chip {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .char-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
     .bottom-bar {
       height: 52px;
       background: var(--bar);
@@ -389,7 +402,7 @@
   <div class="app-wrap">
     <header class="top-bar">
       <div class="top-row">
-        <button id="modeBtn" class="shield-btn" type="button" title="Miku / Teto Modu">MK</button>
+        <button id="modeBtn" class="shield-btn" type="button" title="Sonraki Karakter">MIKU</button>
         <form id="omniForm" class="omnibox" autocomplete="off">
           <input id="omniInput" type="text" placeholder="DuckDuckGo'da ara veya adres gir" />
         </form>
@@ -460,17 +473,18 @@
         class="chibi-img patrol"
         src="chibis/miku.png"
         alt="MikuNet Karakter"
-        onerror="this.style.display='none';"
       />
     </div>
 
     <aside id="morePanel" class="more-panel">
+      <div id="charPickerRow" class="char-picker-row"></div>
+
       <button id="panelThemeBtn" class="panel-btn" type="button">
         <span>Tema</span>
         <strong id="panelThemeVal">Koyu</strong>
       </button>
-      <button id="panelModeBtn" class="panel-btn" type="button">
-        <span>Karakter Modu</span>
+      <button id="panelCycleCharBtn" class="panel-btn" type="button">
+        <span>Sonraki Karaktere Geç</span>
         <strong id="panelModeVal">Miku</strong>
       </button>
       <button id="panelTrackerBtn" class="panel-btn" type="button">
@@ -497,6 +511,56 @@
   </div>
 
   <script>
+    // Mevcut tum karakterlerini bu listeye ekleyebilirsin (dosya adlari assets/ui/chibis/ icindeki .png adlariyla eslesmelidir)
+    const CHARACTER_ROSTER = [
+      {
+        id: "miku",
+        label: "Miku",
+        badge: "MIKU",
+        themeClass: "mode-miku",
+        img: "chibis/miku.png",
+        lines: [
+          "Durdum, etrafa bakınıyorum...",
+          "DuckDuckGo ile güvenli arama hazır.",
+          "Sağda solda takipçi var mı diye baktım!"
+        ]
+      },
+      {
+        id: "teto",
+        label: "Teto",
+        badge: "TETO",
+        themeClass: "mode-teto",
+        img: "chibis/teto.png",
+        lines: [
+          "Teto modu devrede! Etrafa göz atıyorum.",
+          "Gizli ve hızlı gezinti zamanı!",
+          "Bir an durup çevreyi kolaçan ettim."
+        ]
+      },
+      {
+        id: "chibi_1",
+        label: "Karakter 3",
+        badge: "CH3",
+        themeClass: "mode-custom",
+        img: "chibis/chibi_1.png",
+        lines: [
+          "Ben de buradayım! Etrafı kontrol ediyorum.",
+          "Yeni bir sayfa açmaya ne dersin?"
+        ]
+      },
+      {
+        id: "chibi_2",
+        label: "Karakter 4",
+        badge: "CH4",
+        themeClass: "mode-custom",
+        img: "chibis/chibi_2.png",
+        lines: [
+          "Sessiz ve güvenli tarama modundayım.",
+          "Biraz durup sağı solu inceledim."
+        ]
+      }
+    ];
+
     const bodyEl = document.body;
     const omniForm = document.getElementById("omniForm");
     const omniInput = document.getElementById("omniInput");
@@ -517,10 +581,11 @@
     const chibiBox = document.getElementById("chibiBox");
     const chibiImg = document.getElementById("chibiImg");
     const chibiSay = document.getElementById("chibiSay");
+    const charPickerRow = document.getElementById("charPickerRow");
 
     const panelThemeBtn = document.getElementById("panelThemeBtn");
     const panelThemeVal = document.getElementById("panelThemeVal");
-    const panelModeBtn = document.getElementById("panelModeBtn");
+    const panelCycleCharBtn = document.getElementById("panelCycleCharBtn");
     const panelModeVal = document.getElementById("panelModeVal");
     const panelTrackerBtn = document.getElementById("panelTrackerBtn");
     const panelTrackerVal = document.getElementById("panelTrackerVal");
@@ -529,30 +594,37 @@
     const panelReloadBtn = document.getElementById("panelReloadBtn");
 
     let darkTheme = true;
-    let tetoMode = false;
+    let charIndex = 0;
     let trackerEnabled = true;
     let chibiVisible = true;
     let blockedTotal = 128;
-
-    const mikuPhrases = [
-      "Durdum, etrafa bakınıyorum...",
-      "DuckDuckGo ile güvenli arama hazır.",
-      "Sağda solda takipçi var mı diye baktım!",
-      "Yeni bir site açmak için adres yazabilirsin."
-    ];
-
-    const tetoPhrases = [
-      "Teto modu devrede! Etrafa göz atıyorum.",
-      "Gizli ve hızlı gezinti zamanı!",
-      "Bir an durup çevreyi kolaçan ettim.",
-      "İstediğin adresi yaz, hemen açalım."
-    ];
-
     let phraseIndex = 0;
+
+    function currentChar() {
+      return CHARACTER_ROSTER[charIndex] || CHARACTER_ROSTER[0];
+    }
+
+    function renderCharacterPicker() {
+      charPickerRow.innerHTML = "";
+      CHARACTER_ROSTER.forEach((item, idx) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "char-chip" + (idx === charIndex ? " active" : "");
+        chip.textContent = item.label;
+        chip.addEventListener("click", () => {
+          charIndex = idx;
+          phraseIndex = 0;
+          syncCharacter();
+        });
+        charPickerRow.appendChild(chip);
+      });
+    }
+
     setInterval(() => {
-      const list = tetoMode ? tetoPhrases : mikuPhrases;
-      phraseIndex = (phraseIndex + 1) % list.length;
-      chibiSay.textContent = list[phraseIndex];
+      const ch = currentChar();
+      const pool = ch.lines && ch.lines.length ? ch.lines : ["Etrafa bakınıyorum..."];
+      phraseIndex = (phraseIndex + 1) % pool.length;
+      chibiSay.textContent = pool[phraseIndex];
     }, 5500);
 
     function syncTheme() {
@@ -561,20 +633,32 @@
       panelThemeVal.textContent = darkTheme ? "Koyu" : "Açık";
     }
 
-    function syncMode() {
-      bodyEl.classList.toggle("mode-teto", tetoMode);
-      bodyEl.classList.toggle("mode-miku", !tetoMode);
-      modeBtn.textContent = tetoMode ? "TTO" : "MK";
-      panelModeVal.textContent = tetoMode ? "Teto" : "Miku";
-      statsHeading.textContent = tetoMode ? "Teto Modu • Gizlilik Özeti" : "MikuNet Gizlilik Özeti";
-      searchHeading.textContent = tetoMode ? "Teto Mode • DuckDuckGo Arama" : "DuckDuckGo Arama";
-      searchDesc.textContent = tetoMode
-        ? "Kasane Teto modu aktif. Sorgu veya web adresi yazarak başla."
-        : "Açılış ekranı hazır. Sorgu veya web adresi yazarak başla.";
-      chibiImg.src = tetoMode ? "chibis/teto.png" : "chibis/miku.png";
-      if (chibiVisible) {
-        chibiImg.style.display = "block";
-      }
+    function syncCharacter() {
+      const ch = currentChar();
+      bodyEl.classList.remove("mode-miku", "mode-teto", "mode-custom");
+      bodyEl.classList.add(ch.themeClass || "mode-custom");
+
+      modeBtn.textContent = ch.badge || ch.label.slice(0, 4).toUpperCase();
+      panelModeVal.textContent = ch.label;
+      statsHeading.textContent = ch.label + " • Gizlilik Özeti";
+      searchHeading.textContent = ch.label + " • DuckDuckGo Arama";
+      searchDesc.textContent = ch.label + " aktif. Sorgu veya web adresi yazarak başla.";
+      chibiSay.textContent = (ch.lines && ch.lines[0]) || (ch.label + " hazır!");
+
+      chibiImg.onerror = () => {
+        chibiImg.style.display = "none";
+      };
+      chibiImg.onload = () => {
+        if (chibiVisible) chibiImg.style.display = "block";
+      };
+      chibiImg.src = ch.img;
+      renderCharacterPicker();
+    }
+
+    function cycleNextCharacter() {
+      charIndex = (charIndex + 1) % CHARACTER_ROSTER.length;
+      phraseIndex = 0;
+      syncCharacter();
     }
 
     function syncTracker() {
@@ -636,15 +720,8 @@
       syncTheme();
     });
 
-    modeBtn.addEventListener("click", () => {
-      tetoMode = !tetoMode;
-      syncMode();
-    });
-
-    panelModeBtn.addEventListener("click", () => {
-      tetoMode = !tetoMode;
-      syncMode();
-    });
+    modeBtn.addEventListener("click", cycleNextCharacter);
+    panelCycleCharBtn.addEventListener("click", cycleNextCharacter);
 
     panelTrackerBtn.addEventListener("click", () => {
       trackerEnabled = !trackerEnabled;
@@ -698,10 +775,21 @@
     });
 
     chibiImg.addEventListener("click", () => {
-      chibiSay.textContent = tetoMode
-        ? "Buradayım! Nereye bakalım?"
-        : "Bana tıkladın! Hangi siteyi açalım?";
+      const ch = currentChar();
+      chibiSay.textContent = ch.label + " burada! Hangi siteyi açalım?";
     });
+
+    window.onAutoDownloadDetected = function (url, fileName) {
+      chibiSay.textContent = "İndirme algılandı, IP logger kontrol ediliyor...";
+      if (window.MikuNative && window.MikuNative.evaluateDownloadTarget) {
+        window.MikuNative.evaluateDownloadTarget(url, fileName);
+      }
+    };
+
+    window.onIpLoggerCheckResult = function (isLogger, url, fileName, reason) {
+      chibiSay.textContent = reason;
+      searchDesc.textContent = reason;
+    };
 
     window.onBrowserProgress = function (pct) {
       progressFill.style.width = Math.max(0, Math.min(100, pct)) + "%";
@@ -728,7 +816,7 @@
     };
 
     syncTheme();
-    syncMode();
+    syncCharacter();
     syncTracker();
   </script>
 </body>
