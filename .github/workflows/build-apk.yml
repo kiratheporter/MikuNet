@@ -51,13 +51,13 @@ jobs:
 
           GEN_SOURCES="$(find build_out/gen -name '*.java' 2>/dev/null || true)"
           JAVA_SOURCES="$(find app/src/main/java -name '*.java')"
-          javac -source 17 -target 17 -cp "$PLATFORM_JAR" -d build_out/classes $GEN_SOURCES $JAVA_SOURCES
+          javac --release 17 -cp "$PLATFORM_JAR" -d build_out/classes $GEN_SOURCES $JAVA_SOURCES
 
           CLASS_FILES="$(find build_out/classes -name '*.class')"
-          "$D8" --lib "$PLATFORM_JAR" --output build_out/dex $CLASS_FILES
+          "$D8" --min-api 24 --lib "$PLATFORM_JAR" --output build_out/dex $CLASS_FILES
 
           cp build_out/apk/unsigned.apk build_out/apk/unaligned.apk
-          (cd build_out/dex && zip -q ../apk/unaligned.apk classes*.dex)
+          (cd build_out/dex && zip -q -u ../apk/unaligned.apk classes*.dex)
 
           "$ZIPALIGN" -f -p 4 build_out/apk/unaligned.apk build_out/apk/aligned.apk
 
@@ -69,8 +69,13 @@ jobs:
           mkdir -p app/build/outputs/apk/debug
           "$APKSIGNER" sign --ks "$KEYSTORE" --ks-pass pass:android \
             --ks-key-alias androiddebugkey --key-pass pass:android \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
             --out app/build/outputs/apk/debug/app-debug.apk \
             build_out/apk/aligned.apk
+
+          "$APKSIGNER" verify --verbose app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
