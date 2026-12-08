@@ -1,6 +1,7 @@
 package com.mikunet.browser;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -12,17 +13,15 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -30,7 +29,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends Activity {
 
     private WebView uiWebView;
     private final ExecutorService ioPool = Executors.newCachedThreadPool();
@@ -158,8 +157,9 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     File outDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                    if (!outDir.exists()) outDir.mkdirs();
                     File finalFile = new File(outDir, fileName);
-                    try (InputStream in = Files.newInputStream(tempFile.toPath());
+                    try (InputStream in = new FileInputStream(tempFile);
                          FileOutputStream out = new FileOutputStream(finalFile)) {
                         while ((read = in.read(buffer)) != -1) {
                             out.write(buffer, 0, read);
