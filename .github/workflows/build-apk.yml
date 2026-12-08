@@ -37,6 +37,8 @@ jobs:
             "$AAPT2" compile --dir app/src/main/res -o build_out/res.zip
             "$AAPT2" link -o build_out/apk/unsigned.apk \
               -I "$PLATFORM_JAR" \
+              --min-sdk-version 24 \
+              --target-sdk-version 34 \
               --manifest app/src/main/AndroidManifest.xml \
               -A app/src/main/assets \
               --java build_out/gen \
@@ -44,6 +46,8 @@ jobs:
           else
             "$AAPT2" link -o build_out/apk/unsigned.apk \
               -I "$PLATFORM_JAR" \
+              --min-sdk-version 24 \
+              --target-sdk-version 34 \
               --manifest app/src/main/AndroidManifest.xml \
               -A app/src/main/assets \
               --java build_out/gen
